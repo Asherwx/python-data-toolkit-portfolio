@@ -8,6 +8,7 @@ htmlcov/
 output/
 debug-*.png
 playwright-report/
+.playwright/
 test-results/
 .env
 *.cookie
