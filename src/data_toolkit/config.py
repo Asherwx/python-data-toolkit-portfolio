@@ -11,6 +11,7 @@ class Settings:
     allowed_hosts: tuple[str, ...] = (
         "quotes.toscrape.com",
         "localhost",
+        "127.0.0.1",
     )
 
     def __post_init__(self) -> None:
@@ -27,4 +28,3 @@ class Settings:
             parsed.scheme in {"http", "https"}
             and parsed.hostname in self.allowed_hosts
         )
-
