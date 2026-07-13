@@ -15,8 +15,8 @@
   <div class="workspace-grid">
     <form class="tool-form" id="tool-form">
       {% if tool_name == 'static' %}
-      <label for="url">练习页面 / Practice URL</label>
-      <input id="url" name="url" type="url" value="https://quotes.toscrape.com/" readonly>
+      <label for="url">数据来源 / Data source</label>
+      <input id="url" name="url" type="text" value="demo://static" readonly>
       <label for="pages">页数 / Pages</label>
       <input id="pages" name="pages" type="number" min="1" max="10" value="1">
       <button class="primary-button" type="submit">采集并下载 Excel / Run & download</button>

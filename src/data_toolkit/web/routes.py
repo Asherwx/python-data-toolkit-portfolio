@@ -12,6 +12,7 @@ from data_toolkit.dynamic_scraper.export import records_to_csv
 from data_toolkit.dynamic_scraper.service import collect_dynamic_items
 from data_toolkit.errors import ValidationError
 from data_toolkit.static_scraper.export import records_to_xlsx
+from data_toolkit.static_scraper.parser import parse_quotes
 from data_toolkit.static_scraper.service import collect_quotes
 
 
@@ -93,6 +94,19 @@ async def decode_api(payload: DecodeRequest) -> dict[str, str]:
 
 @router.post("/api/static")
 async def static_api(request: Request, payload: StaticRequest) -> Response:
+    if payload.url == "demo://static":
+        sample_dir = Path(__file__).parents[3] / "sample_data"
+        unique = {}
+        for page in range(1, min(payload.pages, 2) + 1):
+            html = (sample_dir / f"static-page-{page}.html").read_text(encoding="utf-8")
+            for record in parse_quotes(html, f"bundled://static-page-{page}"):
+                unique.setdefault((record.text, record.author), record)
+        return Response(
+            records_to_xlsx(list(unique.values())),
+            media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            headers={"Content-Disposition": 'attachment; filename="static-records.xlsx"'},
+        )
+
     parsed = urlparse(payload.url)
     if parsed.scheme not in {"http", "https"} or parsed.hostname != "quotes.toscrape.com":
         raise ValidationError("Only the documented practice target is allowed")

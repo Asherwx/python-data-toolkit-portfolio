@@ -1,6 +1,8 @@
 from pathlib import Path
+from io import BytesIO
 
 from fastapi.testclient import TestClient
+from openpyxl import load_workbook
 
 from data_toolkit.config import Settings
 from data_toolkit.web.app import create_app
@@ -39,6 +41,17 @@ def test_static_api_rejects_non_allowlisted_url(tmp_path: Path) -> None:
     )
     assert response.status_code == 422
     assert response.json()["code"] == "validation_error"
+
+
+def test_static_demo_returns_deduplicated_workbook(tmp_path: Path) -> None:
+    response = make_client(tmp_path).post(
+        "/api/static",
+        json={"url": "demo://static", "pages": 2},
+    )
+    assert response.status_code == 200
+    assert "spreadsheetml" in response.headers["content-type"]
+    sheet = load_workbook(BytesIO(response.content)).active
+    assert sheet.max_row == 4
 
 
 def test_decoder_api_returns_structured_result(tmp_path: Path) -> None:

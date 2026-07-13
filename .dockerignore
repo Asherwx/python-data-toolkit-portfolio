@@ -1,0 +1,11 @@
+.git
+.runtime
+.venv
+.playwright
+.pytest_cache
+__pycache__
+output
+screenshots
+design
+tests
+
