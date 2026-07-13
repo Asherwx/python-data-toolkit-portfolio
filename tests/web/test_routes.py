@@ -26,6 +26,7 @@ def test_home_page_has_three_bilingual_project_cards(tmp_path: Path) -> None:
     assert "Dynamic Page Scraper" in response.text
     assert "数据解码工具" in response.text
     assert response.text.count('class="project-card"') == 3
+    assert 'rel="icon" href="data:image/svg+xml,' in response.text
 
 
 def test_health_endpoint(tmp_path: Path) -> None:

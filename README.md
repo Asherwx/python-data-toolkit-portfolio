@@ -9,11 +9,17 @@ A safe, reproducible portfolio for web extraction and data decoding.
 
 ## Screenshots / 界面截图
 
-完成本地浏览器验证后，截图将保存在 `screenshots/`：
+### Home / 首页
 
-- `screenshots/home.png`
-- `screenshots/static-result.png`
-- `screenshots/decoder-result.png`
+![Three-card portfolio home](screenshots/home.png)
+
+### Excel demo / Excel 演示
+
+![Static scraper result](screenshots/static-result.png)
+
+### Decoder demo / 解码演示
+
+![Decoder result](screenshots/decoder-result.png)
 
 ## Projects / 项目
 
