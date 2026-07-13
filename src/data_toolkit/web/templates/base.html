@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="安全、可复现的数据采集与解码作品集">
+  <title>{% block title %}Data Toolkit{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='/styles.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="Data Toolkit 首页">Data Toolkit</a>
+    <a class="header-link" href="https://github.com/" target="_blank" rel="noreferrer">GitHub</a>
+  </header>
+  <main>{% block content %}{% endblock %}</main>
+  <footer class="site-footer">
+    <span>仅处理公开或已获授权的数据</span>
+    <span aria-hidden="true">/</span>
+    <span>Public or authorized data only</span>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
+

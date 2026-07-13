@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}{{ tool.title_en }} · Data Toolkit{% endblock %}
+{% block content %}
+<section class="tool-shell" data-tool="{{ tool_name }}">
+  <a class="back-link" href="/">← 返回作品集 / Back to portfolio</a>
+  <header class="tool-heading">
+    <span class="card-number" aria-hidden="true">{{ tool.number }}</span>
+    <div>
+      <h1>{{ tool.title_cn }}</h1>
+      <p class="tool-english">{{ tool.title_en }}</p>
+      <p class="tool-description">{{ tool.description }}</p>
+    </div>
+  </header>
+
+  <div class="workspace-grid">
+    <form class="tool-form" id="tool-form">
+      {% if tool_name == 'static' %}
+      <label for="url">练习页面 / Practice URL</label>
+      <input id="url" name="url" type="url" value="https://quotes.toscrape.com/" readonly>
+      <label for="pages">页数 / Pages</label>
+      <input id="pages" name="pages" type="number" min="1" max="10" value="1">
+      <button class="primary-button" type="submit">采集并下载 Excel / Run & download</button>
+      {% elif tool_name == 'dynamic' %}
+      <div class="fixture-preview">
+        <strong>内置动态演示页 / Bundled dynamic demo</strong>
+        <p>页面通过 JavaScript 分批插入三条合成记录。</p>
+      </div>
+      <label for="max_clicks">加载次数 / Load-more clicks</label>
+      <input id="max_clicks" name="max_clicks" type="number" min="0" max="10" value="1">
+      <button class="primary-button" type="submit">运行并下载 CSV / Run & download</button>
+      {% else %}
+      <label for="operation">操作 / Operation</label>
+      <select id="operation" name="operation">
+        <option value="base64-decode">Base64 decode</option>
+        <option value="base64-encode">Base64 encode</option>
+        <option value="url-decode">URL decode</option>
+        <option value="url-encode">URL encode</option>
+        <option value="unicode-decode">Unicode decode</option>
+        <option value="json-format">JSON format</option>
+        <option value="json-flatten">JSON flatten</option>
+      </select>
+      <label for="value">输入 / Input</label>
+      <textarea id="value" name="value" rows="10">5L2g5aW9</textarea>
+      <button class="primary-button" type="submit">开始处理 / Process</button>
+      {% endif %}
+    </form>
+
+    <section class="result-panel" aria-live="polite" aria-busy="false">
+      <p class="result-label">运行结果 / Result</p>
+      <div id="result" class="result-content">
+        <p class="empty-state">提交左侧表单后，结果会显示在这里。<br>Run the form to see the result.</p>
+      </div>
+    </section>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const shell = document.querySelector('.tool-shell');
+const form = document.querySelector('#tool-form');
+const panel = document.querySelector('.result-panel');
+const result = document.querySelector('#result');
+
+function setStatus(message, kind = '') {
+  result.className = `result-content ${kind}`;
+  result.innerHTML = '';
+  const node = document.createElement('p');
+  node.textContent = message;
+  result.appendChild(node);
+}
+
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const tool = shell.dataset.tool;
+  const data = Object.fromEntries(new FormData(form));
+  if (data.pages) data.pages = Number(data.pages);
+  if (data.max_clicks) data.max_clicks = Number(data.max_clicks);
+  panel.setAttribute('aria-busy', 'true');
+  setStatus('正在处理… / Processing…', 'is-loading');
+  try {
+    const response = await fetch(`/api/${tool === 'decoder' ? 'decode' : tool}`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(data),
+    });
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.message || 'Request failed');
+    }
+    if (tool === 'decoder') {
+      const payload = await response.json();
+      result.className = 'result-content is-success';
+      result.innerHTML = '';
+      const pre = document.createElement('pre');
+      pre.textContent = payload.result;
+      result.appendChild(pre);
+    } else {
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.className = 'download-link';
+      link.href = url;
+      link.download = tool === 'static' ? 'static-records.xlsx' : 'dynamic-records.csv';
+      link.textContent = `下载完成 / Download ${link.download}`;
+      result.className = 'result-content is-success';
+      result.innerHTML = '';
+      result.appendChild(link);
+      link.click();
+    }
+  } catch (error) {
+    setStatus(`处理失败 / Failed: ${error.message}`, 'is-error');
+  } finally {
+    panel.setAttribute('aria-busy', 'false');
+  }
+});
+</script>
+{% endblock %}
