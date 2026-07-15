@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Python Data Toolkit Portfolio{% endblock %}
+{% block content %}
+<section class="hero" aria-labelledby="page-title">
+  <h1 id="page-title">Python Data Toolkit Portfolio</h1>
+  <p>安全、可复现的数据采集与解码作品集</p>
+</section>
+
+<section class="project-grid" aria-label="项目列表 / Project list">
+  {% for key, tool in tools.items() %}
+  <article class="project-card">
+    <div class="card-number" aria-hidden="true">{{ tool.number }}</div>
+    <div class="card-copy">
+      <h2>{{ tool.title_cn }}</h2>
+      <p class="english-title">{{ tool.title_en }}</p>
+    </div>
+    <div class="card-rule"></div>
+    <p class="metadata">
+      {% if key == 'static' %}Excel · Pagination · Deduplication{% endif %}
+      {% if key == 'dynamic' %}Playwright · JavaScript · CSV{% endif %}
+      {% if key == 'decoder' %}Base64 · URL · JSON · Protobuf{% endif %}
+    </p>
+    <a class="primary-button" href="/tools/{{ key }}">打开工具 / Open tool</a>
+  </article>
+  {% endfor %}
+</section>
+{% endblock %}
+

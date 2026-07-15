@@ -1,0 +1,10 @@
+{
+  "base64": "5L2g5aW9",
+  "url_encoded": "%E4%BD%A0%E5%A5%BD",
+  "unicode_escaped": "\\u4f60\\u597d",
+  "nested_json": {
+    "user": {"name": "Ada"},
+    "tags": ["python", "data"]
+  },
+  "protobuf_hex": "0a034164611025"
+}

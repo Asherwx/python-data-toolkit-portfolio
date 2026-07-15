@@ -1,0 +1,2 @@
+"""Static list-page extraction."""
+
